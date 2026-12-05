@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TalentBridge - AI-assisted recruiting (demo)</title>
+<style>
+:root{--bg:#f5f8fc;--card:#fff;--ink:#1f2a37;--muted:#5b6b7c;--line:#dfe7f0;--blue:#3b6ea5;--blue-soft:#e6f0fa;--green:#2f8f6b;--green-soft:#e3f5ed;--human:#6b4aa8;--human-soft:#f0e9fb;--warn:#b4570a;--warn-soft:#fff1e0;--red:#b3392f;--radius:18px}
+*{box-sizing:border-box}
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{font-size:18px}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#fff;z-index:10}
+.bar{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:1.25rem;color:var(--blue)}
+.brand small{font-weight:500;color:var(--muted);font-size:.7em;margin-left:6px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:600;border:2px solid transparent;background:transparent;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+nav button.active{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
+.banner{background:var(--human-soft);color:var(--human);text-align:center;padding:8px 14px;font-weight:600;font-size:.9rem}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+.view{display:none}.view.active{display:block}
+h1{font-size:2.3rem;line-height:1.2;margin:.2em 0 .4em}
+h2{font-size:1.5rem;margin:0 0 .4em}
+h3{font-size:1.15rem;margin:0 0 .3em}
+p{margin:.3em 0 .8em}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:20px;box-shadow:0 2px 10px rgba(40,70,110,.05)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.hero{padding:34px 28px}
+.btn{font:inherit;font-weight:600;border:none;border-radius:12px;padding:12px 22px;cursor:pointer;background:var(--blue);color:#fff;margin:4px 8px 4px 0}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.human{background:var(--human)}
+.btn.small{padding:8px 14px;font-size:.9rem}
+.btn:disabled{background:#c5cfda;color:#fff;cursor:not-allowed;border-color:#c5cfda}
+.hm{display:inline-block;background:var(--human-soft);color:var(--human);border:1px solid #d5c6ee;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;margin:2px 6px 2px 0}
+.hm.ok{background:var(--green-soft);color:var(--green);border-color:#bfe5d3}
+.ai{display:inline-block;background:var(--blue-soft);color:var(--blue);border:1px solid #c5daef;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;margin:2px 6px 2px 0}
+.promise{background:var(--human-soft);border:2px solid #d5c6ee;border-radius:var(--radius);padding:20px 24px;color:#3d2a6b}
+.num{width:38px;height:38px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+label.check{display:flex;gap:12px;align-items:flex-start;margin:14px 0;cursor:pointer}
+label.check input{width:24px;height:24px;margin-top:3px;flex:none}
+input[type=file],input[type=number],textarea,input[type=text],select{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=number]{width:90px}
+select.inl{width:auto;padding:6px 10px}
+textarea{resize:vertical;min-height:60px}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.step{border:2px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;background:#fff}
+.step .dot{width:34px;height:34px;border-radius:50%;background:#e3e9f0;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-weight:700}
+.step.done{border-color:var(--green);background:var(--green-soft)}.step.done .dot{background:var(--green)}
+.step.now{border-color:var(--blue);background:var(--blue-soft)}.step.now .dot{background:var(--blue)}
+.step b{display:block}
+.step .hm{font-size:.7rem;margin-top:6px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.slot{font:inherit;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;cursor:pointer;text-align:left}
+.slot:hover{border-color:var(--blue)}.slot.sel{border-color:var(--green);background:var(--green-soft);font-weight:700}
+.slot:disabled{opacity:.5;cursor:not-allowed}
+.chat{border:2px solid var(--line);border-radius:14px;padding:14px;max-height:280px;overflow:auto;background:#fafcff}
+.msg{padding:9px 14px;border-radius:14px;margin:6px 0;max-width:88%}
+.msg.bot{background:var(--blue-soft)}.msg.me{background:var(--green-soft);margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.row{display:flex;gap:10px;align-items:center}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.stat .v{font-size:2rem;font-weight:700;color:var(--blue)}
+.stat.h .v{color:var(--human)}
+.cand{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.cand.confirmed{border-color:var(--green);border-width:2px}
+.cand.rejected{border-color:var(--red);border-width:2px;opacity:.85}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.score{font-size:1.6rem;font-weight:700;color:var(--blue)}
+.bar-bg{height:10px;background:#e8eef5;border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar-fg{height:100%;background:var(--blue);border-radius:99px}
+.sk{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.85rem;margin:2px 4px 2px 0}
+.sk.y{background:var(--green-soft);color:var(--green);font-weight:600}
+.sk.n{background:#edf1f5;color:var(--muted)}
+.why{background:#f7fafd;border-left:4px solid var(--blue);padding:10px 14px;border-radius:8px;margin:10px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.status{font-weight:700}
+.err{color:var(--red);font-weight:600;font-size:.9rem;min-height:1.2em}
+.notice{background:var(--warn-soft);border:2px solid #f2cf9e;border-radius:var(--radius);padding:18px 20px;margin-bottom:20px}
+.notice .hm{background:#fff}
+ul.log{margin:6px 0 0;padding-left:20px;font-size:.92rem}
+.tag-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+.tag-row:last-child{border:none}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--blue-soft);color:var(--blue)}
+@media (max-width:700px){html{font-size:17px}h1{font-size:1.8rem}.stepper{grid-template-columns:1fr 1fr}.hero{padding:22px 16px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">TalentBridge<small>demo prototype</small></div>
+    <nav>
+      <button data-view="home" class="active" onclick="go('home')">Home</button>
+      <button data-view="candidate" onclick="go('candidate')">Candidate portal</button>
+      <button data-view="recruiter" onclick="go('recruiter')">Recruiter dashboard</button>
+      <button data-view="vacancies" onclick="go('vacancies')">Vacancies</button>
+      <button data-view="concept" onclick="go('concept')">Project concept</button>
+    </nav>
+  </div>
+  <div class="banner">AI suggests. A human decides. &nbsp;|&nbsp; Purple label = a human decision point &nbsp;|&nbsp; Blue label = AI support only</div>
+</header>
+
+<main>
+
+<section id="home" class="view active">
+  <div class="card hero">
+    <span class="ai">AI prepares</span><span class="hm">Human decides</span>
+    <h1>Less routine.<br>More real conversations with candidates.</h1>
+    <p class="muted" style="font-size:1.1rem;max-width:760px">TalentBridge takes over the repetitive parts of hiring: reading CVs, matching skills to the vacancy and answering common questions. Recruiters get their time back for what matters most: talking to people.</p>
+    <button class="btn" onclick="go('candidate')">Apply as a candidate</button>
+    <button class="btn alt" onclick="go('recruiter')">Sign in as a recruiter</button>
+  </div>
+  <h2>How it works</h2>
+  <div class="grid" style="margin-bottom:20px">
+    <div class="card"><div class="num">1</div><h3>AI prepares</h3><p class="muted">The system reads the CV, hides the name, and matches skills with the vacancy. It shows a score and explains why.</p><span class="ai">AI support</span></div>
+    <div class="card"><div class="num">2</div><h3>A recruiter reviews</h3><p class="muted">A human checks every suggestion. They can confirm it, change the score, or reject it, and leave a comment.</p><span class="hm">Human decision</span></div>
+    <div class="card"><div class="num">3</div><h3>People talk</h3><p class="muted">Candidates pick an interview slot themselves and meet a real recruiter. The final hiring decision is made by people.</p><span class="hm">Human decision</span></div>
+  </div>
+  <div class="promise">
+    <h2 style="color:#3d2a6b">Our promise</h2>
+    <p style="margin:0"><b>The final decision is always made by a human recruiter.</b> The AI never accepts or rejects anyone on its own. Every candidate can ask for an explanation or a human review at any time. Candidate names are hidden during first screening to reduce bias.</p>
+  </div>
+  <p class="muted" style="margin-top:16px"><b>Project by:</b> Pokotylo Sofia, Sakhno Polina, Charnosh Taras, Shevchenko Olha</p>
+</section>
+
+<section id="candidate" class="view">
+  <h1 style="font-size:2rem">Candidate portal</h1>
+  <div class="card" id="vacCard"></div>
+
+  <div class="card">
+    <h2>1. Submit your application</h2>
+    <span class="ai">AI reads your CV to find matching skills</span><span class="hm">A human reviews the result</span>
+    <p style="margin-top:12px">Upload your resume (simulated, no file leaves your device).</p>
+    <input type="file" id="cvFile" onchange="candCheck()">
+    <p class="muted" style="font-size:.9rem;margin-top:6px">No file handy? <a href="#" onclick="useSample();return false">Use a sample resume</a></p>
+    <div id="fileName" class="status" style="color:var(--green)"></div>
+    <label class="check"><input type="checkbox" id="consent" onchange="candCheck()">
+      <span>I agree that my data may be processed to assess my application. I understand that a human recruiter makes the final decision and that I can ask for an explanation or human review at any time.</span></label>
+    <button class="btn" id="submitBtn" disabled onclick="submitApp()">Submit application</button>
+  </div>
+
+  <div class="card">
+    <h2>2. Your application status</h2>
+    <p class="muted" id="appMsg">Submit your application to start tracking it.</p>
+    <div class="stepper" id="stepper"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Choose your interview time</h2>
+    <span class="hm">Interview is led by a human recruiter</span>
+    <p class="muted" id="slotMsg" style="margin-top:10px">Available after you submit your application.</p>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Ask the assistant</h2>
+    <span class="ai">Automated assistant, pre-written answers</span>
+    <p class="muted" style="margin-top:10px">Tip: for anything the assistant cannot answer, request a human.</p>
+    <div class="chat" id="chat"></div>
+    <div class="chips" id="chips"></div>
+    <div class="row"><input type="text" id="chatIn" placeholder="Type a question, for example: when will I hear back?" onkeydown="if(event.key==='Enter')askTyped()"><button class="btn small" onclick="askTyped()">Send</button></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Want a person to look at it?</h2>
+    <span class="hm">Human review on request</span>
+    <p style="margin-top:10px">You have the right to ask why the system gave your application a certain result, or to ask a human recruiter to review it again.</p>
+    <textarea id="reqText" placeholder="Optional: tell the recruiter what you would like them to look at"></textarea>
+    <button class="btn human" id="reqBtn" onclick="sendRequest()" disabled>Request explanation / human review</button>
+    <p id="reqMsg" class="status" style="color:var(--human)"></p>
+  </div>
+</section>
+
+<section id="recruiter" class="view">
+  <h1 style="font-size:2rem">Recruiter dashboard</h1>
+  <p class="muted" id="recVac"></p>
+  <div class="stats" id="stats"></div>
+  <div class="notice" id="sampleBox"></div>
+  <div class="card" id="fairBox"></div>
+  <div class="card" id="reqBox"></div>
+  <h2>Candidates (ranked by AI suggestion)</h2>
+  <div id="anonBar"></div>
+  <div id="cands"></div>
+  <div class="card">
+    <h3>Human action log</h3>
+    <ul class="log" id="log"></ul>
+  </div>
+</section>
+
+<section id="vacancies" class="view">
+  <h1 style="font-size:2rem">Vacancies</h1>
+  <p class="muted">Create new vacancies. Candidates can apply to any open vacancy.</p>
+  <div class="card">
+    <h2 id="vFormTitle">Create a new vacancy</h2><span class="hm">Created by a human recruiter</span>
+    <p style="margin-top:10px">Job title *</p><input type="text" id="vTitle" placeholder="e.g. Content Manager">
+    <p style="margin-top:10px">Company</p><input type="text" id="vCompany" value="Demo Company">
+    <p style="margin-top:10px">Work format</p>
+    <select id="vFormat"><option>Hybrid / remote-friendly</option><option>Office</option><option>Fully remote</option></select>
+    <p style="margin-top:10px">Key skills * (comma-separated, at least 2)</p><input type="text" id="vSkills" placeholder="SQL, Excel, Communication">
+    <p style="margin-top:10px">Short description</p><textarea id="vDesc" placeholder="What will this person do?"></textarea>
+    <div class="err" id="vErr"></div>
+    <button class="btn green" id="vSave" onclick="createVac()">Create vacancy</button><button class="btn alt" id="vCancel" style="display:none" onclick="cancelEdit()">Cancel editing</button>
+  </div>
+  <h2>All vacancies</h2>
+  <div id="vacList"></div>
+</section>
+
+<section id='concept' class='view'>
+  <h1 style='font-size:2rem'>Project concept</h1>
+  <p><b>Authors:</b> Pokotylo Sofia, Sakhno Polina, Charnosh Taras, Shevchenko Olha</p>
+  <p class='muted'>The tabs above are a clickable prototype. This page is the written concept behind it: problem, users, data, AI approach, human oversight, risks, responsibility and evaluation. All numbers and scores in the prototype are simulated.</p>
+
+  <div class='card'><h2>1. Problem and relevance</h2>
+    <p><b>Problem.</b> A single vacancy can attract hundreds of applications. Recruiters spend most of their time on routine reading and sorting, screening quality varies between reviewers and between days, and many candidates never receive any feedback.</p>
+    <p><b>Who experiences it.</b> Recruiters (overload, inconsistency), candidates (silence, no explanation, fear of unfair rejection), and companies (slow hiring, missed talent).</p>
+    <p><b>What AI can realistically improve.</b> Summarising CVs, matching listed skills to a vacancy in a consistent way, answering routine candidate questions and scheduling. <b>What AI should not do:</b> decide who is hired or rejected, judge personality or motivation, or infer protected characteristics.</p></div>
+
+  <div class='card'><h2>2. Users and stakeholders</h2><div class='tw'><table>
+    <tr><th>Group</th><th>Role</th><th>Main interest</th></tr>
+    <tr><td>Recruiters</td><td>Primary users, make all decisions</td><td>Save time, keep control</td></tr>
+    <tr><td>Candidates</td><td>Apply, book interviews, ask questions</td><td>Fair treatment, transparency, feedback</td></tr>
+    <tr><td>Hiring managers</td><td>Define requirements, interview</td><td>Good candidates fast</td></tr>
+    <tr><td>HR lead / compliance</td><td>Own the process and audits</td><td>Legal and ethical safety</td></tr>
+    <tr><td>Data protection officer</td><td>Oversees personal data use</td><td>Lawful, minimal data processing</td></tr>
+    <tr><td>Developers / vendor</td><td>Build and maintain the system</td><td>Reliable, testable system</td></tr></table></div></div>
+
+  <div class='card'><h2>3. System concept and user workflow</h2>
+    <p><b>Functions:</b> CV parsing and anonymisation, skill matching with a score and explanation, ranked shortlist suggestion, recruiter review tools (confirm, change score, reject with reason, comments), candidate status tracking, interview slot booking, FAQ assistant, explanation and human review requests, action log.</p>
+    <p><b>Inputs:</b> CV file, vacancy description with key skills, candidate consent. <b>Outputs:</b> anonymised summary, score with reasons, list of skills found and not found, status messages.</p>
+    <p><b>Complete scenario.</b></p>
+    <ol>
+      <li>Recruiter creates a vacancy and lists key skills (Vacancies tab).</li>
+      <li>Candidate uploads a CV and gives consent (Candidate portal).</li>
+      <li>AI extracts skills, hides the name and computes a suggested score with an explanation.</li>
+      <li>Recruiter reviews the ranking, checks a sample from the bottom of the list, then confirms, changes or rejects each candidate. A rejection requires a written reason.</li>
+      <li>Candidate sees the status, books an interview with a human recruiter and can request an explanation at any time.</li>
+      <li>After the interview a human makes the final hiring decision. Every human action is logged.</li></ol></div>
+
+  <div class='card'><h2>3b. Data flow: from application to decision</h2>
+    <p class='muted'>Green = candidate, blue = AI system (support only), purple = human recruiter (decision points). The AI never changes a candidate status: only a human action does.</p>
+    <div class='tw'><svg viewBox='0 0 1060 450' style='width:100%;min-width:780px;height:auto;font-family:Segoe UI,Roboto,Arial,sans-serif' role='img' aria-label='Data flow diagram from candidate application to human decision'>
+      <defs><marker id='ar' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0 0L8 4L0 8z' fill='#5b6b7c'/></marker></defs>
+      <rect x='0' y='10' width='1060' height='100' rx='10' fill='#e3f5ed'/><rect x='0' y='140' width='1060' height='100' rx='10' fill='#e6f0fa'/><rect x='0' y='270' width='1060' height='100' rx='10' fill='#f0e9fb'/>
+      <text x='10' y='65' font-size='12' font-weight='700' fill='#2f8f6b'>Candidate</text>
+      <text x='10' y='195' font-size='12' font-weight='700' fill='#3b6ea5'>AI system</text>
+      <text x='10' y='313' font-size='12' font-weight='700' fill='#6b4aa8'>Human</text><text x='10' y='328' font-size='12' font-weight='700' fill='#6b4aa8'>recruiter</text>
+      <g fill='none' stroke='#5b6b7c' stroke-width='2' marker-end='url(#ar)'>
+        <path d='M180 90 V190 H270'/><path d='M410 190 H430'/><path d='M570 190 H660 V290'/><path d='M730 320 H750'/><path d='M820 290 V90'/><path d='M890 60 H980 V290'/>
+      </g>
+      <g stroke='#b4570a' stroke-width='1.5' stroke-dasharray='4 3'><path d='M660 350 V390'/><path d='M820 350 V390'/><path d='M980 350 V390'/></g>
+      <g fill='#fff' stroke-width='2'>
+        <rect x='110' y='30' width='140' height='60' rx='10' stroke='#2f8f6b'/><rect x='750' y='30' width='140' height='60' rx='10' stroke='#2f8f6b'/>
+        <rect x='270' y='160' width='140' height='60' rx='10' stroke='#3b6ea5'/><rect x='430' y='160' width='140' height='60' rx='10' stroke='#3b6ea5'/>
+        <rect x='590' y='290' width='140' height='60' rx='10' stroke='#6b4aa8'/><rect x='750' y='290' width='140' height='60' rx='10' stroke='#6b4aa8'/><rect x='910' y='290' width='140' height='60' rx='10' stroke='#6b4aa8'/>
+      </g>
+      <rect x='110' y='390' width='940' height='48' rx='10' fill='#fff1e0' stroke='#b4570a' stroke-width='2'/>
+      <g font-size='12' fill='#1f2a37' text-anchor='middle'>
+        <text x='180' y='56'>1. Uploads CV</text><text x='180' y='73'>+ gives consent</text>
+        <text x='340' y='186'>2. Parses CV,</text><text x='340' y='203'>hides the name</text>
+        <text x='500' y='186'>3. Matches skills,</text><text x='500' y='203'>score + reasons</text>
+        <text x='660' y='316'>4. Reviews ranking</text><text x='660' y='333'>+ low-score sample</text>
+        <text x='820' y='316'>5. Confirms, changes</text><text x='820' y='333'>or rejects (reason)</text>
+        <text x='820' y='56'>6. Sees status,</text><text x='820' y='73'>books interview</text>
+        <text x='980' y='316'>7. Interview and</text><text x='980' y='333'>final decision</text>
+        <text x='580' y='410' font-weight='700'>Application record and action log</text><text x='580' y='428'>every AI suggestion and every human decision is stored with time and author</text>
+      </g>
+      <g font-size='11' fill='#5b6b7c'><text x='186' y='135'>CV file</text><text x='615' y='180' text-anchor='middle'>ranked shortlist</text><text x='826' y='215'>decision + status</text></g>
+    </svg></div>
+    <p><b>What data moves where.</b></p>
+    <ul>
+      <li><b>Steps 1 to 2:</b> the CV file and consent go to the system. The name is removed before the AI scores anything.</li>
+      <li><b>Steps 2 to 4:</b> only skills, a score and reasons reach the recruiter. No protected attributes are used.</li>
+      <li><b>Steps 4 to 5:</b> the recruiter decision and written reason are saved. Only this human action changes a candidate status.</li>
+      <li><b>Step 6:</b> the candidate sees the status and can ask for an explanation or a human review, which returns the case to a recruiter (step 4).</li>
+      <li><b>All steps:</b> events are logged, and CVs are deleted after the retention period.</li></ul></div>
+
+  <div class='card'><h2>4. Data and AI approach</h2><div class='tw'><table>
+    <tr><th>Component</th><th>Suitable approach</th><th>Data needed</th></tr>
+    <tr><td>CV parsing</td><td>Document text extraction and named-entity recognition for skills, roles, education</td><td>CV text, a skills taxonomy</td></tr>
+    <tr><td>Skill matching</td><td>Semantic similarity between CV and vacancy skills (embeddings), plus simple rules for must-have skills</td><td>Vacancy requirements, labelled examples for testing</td></tr>
+    <tr><td>Explanations</td><td>Template-based reasons built from matched and missing skills; an LLM may only rephrase them</td><td>Matching results only</td></tr>
+    <tr><td>FAQ assistant</td><td>Retrieval over approved answers, with a fallback to a human</td><td>Approved FAQ texts</td></tr></table></div>
+    <p><b>Data minimisation.</b> Do not collect or use gender, age, photo, nationality or marital status. Names are hidden during first screening. Candidate data is used only for this application and deleted after a defined retention period.</p>
+    <p><b>Prototype note.</b> In this prototype scores are simulated from skill overlap. No real model is running.</p></div>
+
+  <div class='card'><h2>5. Human oversight</h2><div class='tw'><table>
+    <tr><th>Stage</th><th>AI does</th><th>Human decides</th></tr>
+    <tr><td>Screening</td><td>Suggests score and reasons</td><td>Confirms, changes or rejects every candidate</td></tr>
+    <tr><td>Quality control</td><td>Shows the ranking</td><td>Reviews a sample from the bottom of the ranking</td></tr>
+    <tr><td>Rejection</td><td>Nothing automatic</td><td>Writes the reason; the candidate can appeal</td></tr>
+    <tr><td>Questions</td><td>Answers routine ones</td><td>Handles everything else and all review requests</td></tr>
+    <tr><td>Interview and hiring</td><td>Books time slots only</td><td>Conducts interview and makes the final decision</td></tr></table></div></div>
+
+  <div class='card'><h2>6. Ethical risks and mitigation</h2><div class='tw'><table>
+    <tr><th>Risk</th><th>How harm could occur</th><th>Mitigation</th><th>Owner</th></tr>
+    <tr><td>Bias</td><td>The model favours profiles similar to past hires and disadvantages groups</td><td>No protected data, name hiding, regular bias tests on group pass rates</td><td>Developers, HR lead</td></tr>
+    <tr><td>Missed strong candidates</td><td>Unusual wording or career paths score low</td><td>Warning on missing skills, mandatory sample check of low scores</td><td>Recruiters</td></tr>
+    <tr><td>Over-reliance on the ranking</td><td>Recruiter follows the AI without thinking</td><td>Fairness check showing how often the recruiter disagrees, reasons required for rejection</td><td>HR lead</td></tr>
+    <tr><td>Lack of transparency</td><td>Candidate does not know why they were rejected</td><td>Plain-language explanation and human review on request</td><td>Recruiters</td></tr>
+    <tr><td>Privacy breach</td><td>CVs leak or are kept too long</td><td>Consent, minimal data, access control, retention limit</td><td>Data protection officer, vendor</td></tr>
+    <tr><td>Automated rejection</td><td>People are rejected with no human involved</td><td>The system cannot reject; only a human action changes a status</td><td>Developers</td></tr></table></div></div>
+
+  <div class='card'><h2>7. Distribution of responsibility</h2><div class='tw'><table>
+    <tr><th>Stakeholder</th><th>Responsible for</th></tr>
+    <tr><td>Recruiter</td><td>Every decision about a candidate and the written reasons</td></tr>
+    <tr><td>HR lead</td><td>Process rules, training, handling appeals, approving changes to the system</td></tr>
+    <tr><td>Developers / vendor</td><td>Model quality, testing, documentation, security</td></tr>
+    <tr><td>Data protection officer</td><td>Lawful data use, retention, candidate data requests</td></tr>
+    <tr><td>Company leadership</td><td>Accountability for the outcomes and for using the system as intended</td></tr></table></div></div>
+
+  <div class='card'><h2>8. Evaluation plan</h2><div class='tw'><table>
+    <tr><th>Dimension</th><th>Criteria and procedure</th></tr>
+    <tr><td>Quality</td><td>Compare the AI shortlist with shortlists made independently by two experienced recruiters on the same set of past applications. Measure agreement and the share of recruiter-chosen candidates the AI ranked low.</td></tr>
+    <tr><td>Safety and fairness</td><td>Compare pass rates and false rejection rates across candidate groups using test CVs that differ only in the name or in career gaps. Investigate any large gap.</td></tr>
+    <tr><td>Usefulness</td><td>Time per application, time to shortlist, recruiter and candidate satisfaction surveys, share of candidates who received feedback.</td></tr>
+    <tr><td>Comparison with current approach</td><td>Run a pilot against manual screening and against simple keyword search on the same vacancies.</td></tr>
+    <tr><td>Limitations</td><td>Report where the system was not tested (other languages, unusual CV formats, senior roles) and re-evaluate after every model or vacancy template change.</td></tr></table></div></div>
+
+  <div class='card'><h2>9. Legal context and limitations</h2>
+    <p>Recruitment is treated as a high-risk use of AI under the EU AI Act, which calls for human oversight, transparency, data quality and documentation. Personal data rules such as the GDPR also limit decisions based solely on automated processing and give people the right to an explanation and human intervention. Real use would require legal review for each country.</p>
+    <p>Key limitations: skill matching measures what is written in a CV, not ability; the prototype uses invented data; and any real deployment would need a pilot, bias audit and ongoing monitoring.</p></div>
+</section>
+
+</main>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function go(v){
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('active',s.id===v)});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('active',b.dataset.view===v)});
+  if(v==='recruiter')renderRecruiter();
+  if(v==='vacancies')renderVacancies();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- fictional state ---------- */
+var S={
+  submitted:false,stage:-1,slot:null,reviewRequests:0,humanActions:0,sampleFile:false,
+  curVac:1,nextVac:2,nextCand:1049,myId:null,nameI:0,editId:null,anon:true,scoreChanges:0,overrides:0,
+  requests:[{id:1031,text:'Asked for an explanation of the score',done:false}],
+  sample:{},log:[],
+  vacancies:[{id:1,title:'Junior Marketing Analyst',company:'Demo Company',format:'Hybrid / remote-friendly',skills:['SQL','Excel','Google Analytics','A/B testing','Communication'],desc:'',open:true}],
+  cands:[
+    {id:1042,name:'Olena M.',score:92,m:['SQL','Google Analytics','A/B testing','Communication'],x:['Python'],why:'Strong match on 4 of 5 key skills and 2 years of marketing analytics experience.'},
+    {id:1037,name:'Dmytro K.',score:87,m:['SQL','Excel','Google Analytics'],x:['A/B testing','Python'],why:'Solid analytics and spreadsheet skills. Limited experience with experiments.'},
+    {id:1045,name:'Iryna P.',score:81,m:['Excel','Communication','A/B testing'],x:['SQL','Python'],why:'Good communication and testing background. SQL is not mentioned in the CV.'},
+    {id:1029,name:'Andrii S.',score:76,m:['SQL','Python','Excel'],x:['Google Analytics','Communication'],why:'Technical profile with strong data skills. No marketing tools listed.'},
+    {id:1048,name:'Sofiia B.',score:70,m:['Google Analytics','Communication'],x:['SQL','Excel','A/B testing'],why:'Relevant marketing experience, but several technical skills are missing.'},
+    {id:1033,name:'Maksym T.',score:64,m:['Excel','Communication'],x:['SQL','Google Analytics','Python'],why:'Early-career profile. Transferable skills, short work history.'},
+    {id:1040,name:'Kateryna L.',score:52,m:['Communication'],x:['SQL','Excel','Google Analytics'],why:'CV is short and mostly about a different field. May be underrated by keyword matching.'},
+    {id:1036,name:'Yurii V.',score:41,m:['Excel'],x:['SQL','Google Analytics','A/B testing'],why:'Few listed skills match. The CV uses unusual wording, so the system may have missed experience.'}
+  ]
+};
+S.cands.forEach(function(c){c.vac=1;c.status='pending';c.comment=''});
+function vac(id){return S.vacancies.filter(function(v){return v.id===id})[0]}
+function find(id){return S.cands.filter(function(c){return c.id===id})[0]}
+function sorted(){return S.cands.filter(function(c){return c.vac===S.curVac}).sort(function(a,b){return b.score-a.score})}
+function addLog(t){S.log.unshift(t);if(S.log.length>8)S.log.pop();S.humanActions++}
+
+/* ---------- vacancies ---------- */
+function vacSelect(){
+  return '<select class="inl" onchange="setVac(parseInt(this.value,10))">'+
+   S.vacancies.filter(function(v){return v.open||v.id===S.curVac}).map(function(v){
+     return '<option value="'+v.id+'"'+(v.id===S.curVac?' selected':'')+'>'+esc(v.title)+(v.open?'':' (closed)')+'</option>'}).join('')+'</select>';
+}
+function setVac(id){S.curVac=id;renderVacHeaders();renderRecruiter();candCheck()}
+function skillTags(v){return v.skills.map(function(s){return '<span class="sk n">'+esc(s)+'</span>'}).join('')}
+function renderVacHeaders(){
+  var v=vac(S.curVac);
+  $('vacCard').innerHTML='<h3>Vacancy: '+esc(v.title)+(v.open?'':' <span class="hm">Closed</span>')+'</h3>'+
+    '<p class="muted" style="margin:0">'+esc(v.company)+' &middot; '+esc(v.format)+' &middot; Full-time</p>'+
+    (v.desc?'<p>'+esc(v.desc)+'</p>':'')+
+    '<p style="margin-top:8px"><b>Key skills:</b> '+skillTags(v)+'</p>'+
+    (S.submitted?'':'<p style="margin:0">Choose vacancy: '+vacSelect()+'</p>');
+  $('recVac').innerHTML='Vacancy: '+vacSelect()+' &nbsp;Signed in as <b>Recruiter (demo)</b>. The ranking below is a suggestion. <b>Nothing happens to a candidate until you decide.</b>';
+}
+function renderVacancies(){
+  $('vacList').innerHTML=S.vacancies.map(function(v){
+    var n=S.cands.filter(function(c){return c.vac===v.id}).length;
+    return '<div class="card"><div class="head"><div><b style="font-size:1.2rem">'+esc(v.title)+'</b> '+
+      (v.open?'<span class="hm ok">Open</span>':'<span class="hm">Closed</span>')+
+      '<br><span class="muted">'+esc(v.company)+' &middot; '+esc(v.format)+' &middot; '+n+' application(s)</span></div>'+
+      '<div><button class="btn small alt" onclick="editVac('+v.id+')">Edit</button><button class="btn small alt" onclick="openVac('+v.id+')">Open dashboard</button>'+
+      '<button class="btn small '+(v.open?'red':'green')+'" onclick="toggleVac('+v.id+')">'+(v.open?'Close vacancy':'Reopen')+'</button></div></div>'+
+      (v.desc?'<p style="margin:8px 0 0">'+esc(v.desc)+'</p>':'')+
+      '<div style="margin-top:8px">'+skillTags(v)+'</div></div>';
+  }).join('');
+}
+function createVac(){
+  var t=$('vTitle').value.trim();
+  var sk=$('vSkills').value.split(',').map(function(s){return s.trim()}).filter(Boolean);
+  if(!t){$('vErr').textContent='Please enter a job title.';return}
+  if(sk.length<2){$('vErr').textContent='Add at least 2 key skills, separated by commas.';return}
+  var f=$('vFormat').value,co=$('vCompany').value.trim()||'Demo Company',d=$('vDesc').value.trim(),v;
+  if(S.editId){
+    v=vac(S.editId);v.title=t;v.company=co;v.format=f;v.skills=sk;v.desc=d;
+    S.cands=S.cands.filter(function(c){return !(c.vac===v.id&&c.demo&&c.status==='pending')});
+    genCands(v);addLog('You edited the vacancy "'+t+'".');cancelEdit();
+  }else{
+    v={id:S.nextVac++,title:t,company:co,format:f,skills:sk,desc:d,open:true};
+    S.vacancies.unshift(v);S.curVac=v.id;genCands(v);
+    addLog('You created the vacancy "'+t+'".');
+    $('vErr').textContent='';$('vTitle').value='';$('vSkills').value='';$('vDesc').value='';
+  }
+  renderVacancies();renderVacHeaders();candCheck();
+}
+function genCands(v){
+  var P=['Taras H.','Oksana D.','Bohdan R.','Marta Z.','Vlad N.','Daryna F.','Nazar O.','Yana C.'],n=v.skills.length;
+  [.9,.7,.5,.25].forEach(function(fr,i){
+    var k=Math.max(1,Math.round(n*fr)),sk=i%2?v.skills.slice(n-k):v.skills.slice(0,k);
+    var x=v.skills.filter(function(s){return sk.indexOf(s)<0});
+    S.cands.push({id:S.nextCand++,name:P[(S.nameI++)%P.length],vac:v.id,demo:true,score:Math.round(35+60*k/n)-i,m:sk,x:x,
+      why:'Matches '+k+' of '+n+' key skills for this vacancy (demo estimate).'+(i===3?' The CV uses unusual wording, so the system may have missed experience.':''),status:'pending',comment:''});
+  });
+}
+function editVac(id){
+  var v=vac(id);S.editId=id;$('vTitle').value=v.title;$('vCompany').value=v.company;$('vFormat').value=v.format;$('vSkills').value=v.skills.join(', ');$('vDesc').value=v.desc;
+  $('vFormTitle').textContent='Edit vacancy';$('vSave').textContent='Save changes';$('vCancel').style.display='';$('vErr').textContent='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelEdit(){
+  S.editId=null;$('vTitle').value='';$('vSkills').value='';$('vDesc').value='';$('vCompany').value='Demo Company';$('vErr').textContent='';
+  $('vFormTitle').textContent='Create a new vacancy';$('vSave').textContent='Create vacancy';$('vCancel').style.display='none';
+}
+function toggleVac(id){var v=vac(id);v.open=!v.open;addLog('You '+(v.open?'reopened':'closed')+' the vacancy "'+v.title+'".');renderVacancies();renderVacHeaders();candCheck()}
+function openVac(id){S.curVac=id;renderVacHeaders();go('recruiter')}
+
+/* ---------- candidate portal ---------- */
+function candCheck(){
+  var has=($('cvFile').files.length>0)||S.sampleFile;
+  $('submitBtn').disabled=!(has&&$('consent').checked&&!S.submitted&&vac(S.curVac).open);
+  var n=$('cvFile').files.length?$('cvFile').files[0].name:(S.sampleFile?'sample_resume.pdf (sample)':'');
+  $('fileName').textContent=n?('Selected: '+n):'';
+}
+function useSample(){S.sampleFile=true;candCheck()}
+function submitApp(){
+  var v=vac(S.curVac),n=v.skills.length,k=Math.max(1,Math.round(n*0.6)),id=S.nextCand++;
+  S.myId=id;S.submitted=true;S.stage=0;
+  S.cands.push({id:id,own:true,vac:v.id,name:'Alex R.',score:Math.round(50+45*k/n),m:v.skills.slice(0,k),x:v.skills.slice(k),
+    why:'New application. Matches '+k+' of '+n+' key skills for this vacancy (demo estimate).',status:'pending',comment:''});
+  $('submitBtn').disabled=true;
+  $('appMsg').innerHTML='Application <b>#'+id+'</b> received. Thank you!';
+  renderVacHeaders();renderStepper();renderSlots();$('reqBtn').disabled=false;
+  setTimeout(function(){if(S.stage>=1)return;S.stage=1;$('appMsg').innerHTML='Application <b>#'+id+'</b> is under review. The AI has prepared a summary, and a human recruiter will check it.';renderStepper();renderSlots()},1800);
+}
+function renderStepper(){
+  var steps=[['Submitted',null],['Under review','Human recruiter checks'],['Interview','Human interviewer'],['Decision','Human decides']];
+  $('stepper').innerHTML=steps.map(function(s,i){
+    var cls=S.stage<0?'':(i<S.stage?'done':(i===S.stage?'now':''));
+    var dot=i<S.stage?'&#10003;':(i+1);
+    return '<div class="step '+cls+'"><div class="dot">'+dot+'</div><b>'+s[0]+'</b>'+(s[1]?'<span class="hm">'+s[1]+'</span>':'')+'</div>';
+  }).join('');
+}
+var SLOTS=['Mon, 14 Dec, 10:00','Tue, 15 Dec, 14:30','Wed, 16 Dec, 11:00','Fri, 18 Dec, 16:00'];
+function renderSlots(){
+  $('slots').innerHTML=SLOTS.map(function(t,i){
+    return '<button class="slot'+(S.slot===i?' sel':'')+'" '+(S.stage<1||S.stage>=4?'disabled':'')+' onclick="pickSlot('+i+')">'+t+'</button>';
+  }).join('');
+  if(S.stage>=1&&S.slot===null)$('slotMsg').textContent='Pick the time that suits you best. You will talk to a real person.';
+}
+function pickSlot(i){
+  S.slot=i;S.stage=Math.max(S.stage,2);
+  $('slotMsg').innerHTML='Interview booked for <b>'+SLOTS[i]+'</b> with a human recruiter. You can change the slot any time before it starts.';
+  $('appMsg').innerHTML='Interview scheduled. The final decision will be made by a human after the interview.';
+  renderStepper();renderSlots();
+}
+var FAQ=[
+ ['Timeline','Applications are reviewed within 5 working days. After an interview, you hear from a recruiter within 3 working days.'],
+ ['About the role','You will analyse data, build simple reports and work with the team. The exact duties and key skills are listed on the vacancy card at the top of this page.'],
+ ['Is it remote?','The work format (office, hybrid or remote) is shown on the vacancy card at the top of this page.'],
+ ['Who decides?','A human recruiter makes every decision. The AI only helps to organise information and suggests a score.'],
+ ['My data','Your CV is used only to assess this application. Your name is hidden during first screening.']
+];
+function chatInit(){
+  $('chips').innerHTML=FAQ.map(function(f,i){return '<button class="chip" onclick="askFaq('+i+')">'+f[0]+'</button>'}).join('');
+  bot('Hi! I am the automated assistant. Pick a topic below or type a question. For anything else, you can request a human.');
+}
+function bot(t){$('chat').insertAdjacentHTML('beforeend','<div class="msg bot">'+esc(t)+'</div>');$('chat').scrollTop=99999}
+function me(t){$('chat').insertAdjacentHTML('beforeend','<div class="msg me">'+esc(t)+'</div>')}
+function askFaq(i){me(FAQ[i][0]);setTimeout(function(){bot(FAQ[i][1])},300)}
+function askTyped(){
+  var q=$('chatIn').value.trim();if(!q)return;me(q);$('chatIn').value='';
+  var l=q.toLowerCase(),a=-1;
+  if(/when|time|long|deadline|hear|week|day|term/.test(l))a=0;
+  else if(/role|job|duties|vacan|work|salary|about/.test(l))a=1;
+  else if(/remote|office|hybrid|location/.test(l))a=2;
+  else if(/who|decid|human|ai|robot|machine/.test(l))a=3;
+  else if(/data|cv|privacy|name|anonym/.test(l))a=4;
+  setTimeout(function(){
+    if(a>=0)bot(FAQ[a][1]);
+    else bot('I do not have a ready answer for that. Please use the "Request explanation / human review" button below, and a human recruiter will reply.');
+  },300);
+}
+function sendRequest(){
+  var t=$('reqText').value.trim()||'Asked for an explanation or human review';
+  S.reviewRequests++;
+  S.requests.unshift({id:S.myId,text:t,done:false});
+  $('reqMsg').textContent='Request sent. A human recruiter will respond within 2 working days.';
+  $('reqText').value='';
+}
+
+/* ---------- recruiter dashboard ---------- */
+function renderStats(){
+  var human=12+S.humanActions;
+  $('stats').innerHTML=
+   '<div class="stat"><div class="v">18.5 h</div>Routine time saved (demo value)<br><span class="ai">AI support</span></div>'+
+   '<div class="stat"><div class="v">48</div>CVs pre-screened by AI (demo value)<br><span class="ai">AI support</span></div>'+
+   '<div class="stat h"><div class="v">'+(2+S.reviewRequests)+'</div>Human review requests<br><span class="hm">Human</span></div>'+
+   '<div class="stat h"><div class="v">'+human+'</div>Decisions made by humans<br><span class="hm">Human</span></div>'+
+   '<div class="stat h"><div class="v">0</div>Decisions made by AI alone<br><span class="hm">Always zero</span></div>';
+}
+function renderSample(){
+  var s=sorted().slice(-3);
+  $('sampleBox').style.display=s.length?'':'none';if(!s.length)return;
+  var done=s.filter(function(c){return S.sample[c.id]}).length;
+  $('sampleBox').innerHTML='<span class="hm">Human check required</span><h3 style="margin-top:8px">Do not trust the ranking blindly</h3>'+
+   '<p>Please review a sample from the <b>bottom of the ranking</b>. The system can miss good candidates with unusual CVs. Reviewed: <b>'+done+' / '+s.length+'</b></p>'+
+   s.map(function(c){
+     return '<div class="tag-row"><span>Candidate #'+c.id+' &middot; score '+c.score+'</span>'+
+       (S.sample[c.id]?'<span class="status" style="color:var(--green)">&#10003; Reviewed by you</span>':'<button class="btn small human" onclick="reviewSample('+c.id+')">Mark as reviewed</button>')+'</div>';
+   }).join('');
+}
+function reviewSample(id){S.sample[id]=true;addLog('You reviewed Candidate #'+id+' from the bottom of the ranking.');renderRecruiter()}
+function renderRequests(){
+  var open=S.requests.filter(function(r){return !r.done});
+  $('reqBox').innerHTML='<span class="hm">Human reply needed</span><h3 style="margin-top:8px">Candidate requests for explanation or review</h3>'+
+   (open.length?open.map(function(r){
+     return '<div class="tag-row"><span>Candidate #'+r.id+': '+esc(r.text)+'</span><button class="btn small human" onclick="answerReq('+S.requests.indexOf(r)+')">Mark as answered</button></div>';
+   }).join(''):'<p class="muted" style="margin:0">No open requests.</p>');
+}
+function answerReq(i){var r=S.requests[i];r.done=true;addLog('You answered the request from Candidate #'+r.id+'.');renderRecruiter()}
+function blind(c){
+  if(!c.x.length)return '';
+  return '<div class="why" style="border-color:var(--warn);background:var(--warn-soft)"><b>Where the AI may be wrong:</b> it did not find '+c.x.slice(0,3).map(esc).join(', ')+' in the CV. The candidate may describe this experience in other words (for example in projects or volunteering).'+(c.score<60?' Low score: please read this CV yourself.':'')+'</div>';
+}
+function renderAnon(){
+  $('anonBar').innerHTML='<p class="muted">'+(S.anon?'Names are hidden to support fair screening. A name is shown only after you confirm a candidate.':'Names are visible. Compare with the anonymous view: does your impression of a candidate change?')+'</p><button class="btn small '+(S.anon?'alt':'human')+'" onclick="toggleAnon()">'+(S.anon?'Show names (bias demo)':'Hide names again')+'</button>';
+}
+function toggleAnon(){S.anon=!S.anon;renderCands()}
+function renderFair(){
+  var d=S.cands.filter(function(c){return c.status!=='pending'}),rej=d.filter(function(c){return c.status==='rejected'}).length;
+  $('fairBox').innerHTML='<span class="hm">Fairness check</span><h3 style="margin-top:8px">Human judgement vs AI suggestion (all vacancies)</h3>'+
+   '<div class="grid"><div><div class="score">'+d.length+'</div>decisions made by you</div><div><div class="score">'+S.overrides+'</div>decisions against the AI suggestion</div><div><div class="score">'+S.scoreChanges+'</div>AI scores you changed</div></div>'+
+   '<p class="muted" style="margin:10px 0 0">'+(d.length?(d.length-rej)+' confirmed, '+rej+' rejected. ':'')+(S.overrides+S.scoreChanges>0?'You are using your own judgement, not just following the ranking.':'Tip: if you never disagree with the AI, you may be following it blindly.')+'</p>';
+}
+function renderCands(){
+  renderAnon();
+  if(!sorted().length){$('cands').innerHTML='<div class="card muted">No applications for this vacancy yet. Candidates can apply in the Candidate portal.</div>';return}
+  $('cands').innerHTML=sorted().map(function(c,i){
+    var label=(c.status==='confirmed'||!S.anon)?(c.name+' (#'+c.id+')'):('Candidate #'+c.id);
+    var st={pending:'Awaiting your decision',confirmed:'Confirmed by recruiter',rejected:'Rejected by recruiter'}[c.status];
+    var stColor={pending:'var(--warn)',confirmed:'var(--green)',rejected:'var(--red)'}[c.status];
+    return '<div class="cand '+(c.status==='pending'?'':c.status)+'">'+
+     '<div class="head"><div><b style="font-size:1.2rem">#'+(i+1)+' &middot; '+esc(label)+'</b><br>'+
+       '<span class="status" style="color:'+stColor+'">'+st+'</span> <span class="hm">Human decision point</span></div>'+
+       '<div class="score">'+c.score+'<span class="muted" style="font-size:.9rem"> / 100</span><br><span class="ai">AI suggestion</span></div></div>'+
+     '<div class="bar-bg"><div class="bar-fg" style="width:'+c.score+'%"></div></div>'+
+     '<div><b>Matching skills:</b> '+c.m.map(function(s){return '<span class="sk y">&#10003; '+esc(s)+'</span>'}).join('')+
+     ' <br><b>Not found in CV:</b> '+c.x.map(function(s){return '<span class="sk n">'+esc(s)+'</span>'}).join('')+'</div>'+
+     '<div class="why"><b>Why this score:</b> '+esc(c.why)+'</div>'+blind(c)+
+     '<textarea placeholder="Recruiter comment (visible only to the hiring team)" oninput="setComment('+c.id+',this.value)">'+esc(c.comment)+'</textarea>'+
+     '<div class="err" id="err'+c.id+'"></div>'+
+     '<div class="actions">'+
+       '<button class="btn small green" onclick="decide('+c.id+',\'confirmed\')">Confirm</button>'+
+       '<span class="row" style="gap:6px"><input type="number" min="0" max="100" id="sc'+c.id+'" value="'+c.score+'"><button class="btn small alt" onclick="changeScore('+c.id+')">Change score</button></span>'+
+       '<button class="btn small red" onclick="decide('+c.id+',\'rejected\')">Reject</button>'+
+     '</div></div>';
+  }).join('');
+}
+function setComment(id,v){find(id).comment=v}
+function decide(id,st){
+  var c=find(id);
+  if(st==='rejected'&&!c.comment.trim()){$('err'+id).textContent='Please add a short reason. Every rejection needs a human explanation.';return}
+  if((st==='rejected'&&c.score>=70)||(st==='confirmed'&&c.score<60))S.overrides++;
+  c.status=st;
+  if(c.own&&S.submitted){
+    S.stage=4;
+    $('appMsg').innerHTML=st==='confirmed'
+      ?'A <b>human recruiter</b> reviewed your application and decided to move you forward. They will contact you shortly.'
+      :'A <b>human recruiter</b> reviewed your application and decided not to move forward this time. You can ask for an explanation below.';
+    renderStepper();renderSlots();
+  }
+  addLog('You '+(st==='confirmed'?'confirmed':'rejected')+' Candidate #'+id+(c.comment.trim()?' with a comment.':'.'));
+  renderRecruiter();
+}
+function changeScore(id){
+  var c=find(id),v=parseInt($('sc'+id).value,10);
+  if(isNaN(v)||v<0||v>100){$('err'+id).textContent='Enter a score from 0 to 100.';return}
+  addLog('You changed the score of Candidate #'+id+' from '+c.score+' to '+v+'.');
+  c.score=v;S.scoreChanges++;renderRecruiter();
+}
+function renderLog(){
+  $('log').innerHTML=S.log.length?S.log.map(function(t){return '<li>'+esc(t)+'</li>'}).join(''):'<li class="muted">No actions yet. Every decision you make will appear here.</li>';
+}
+function renderRecruiter(){renderFair();renderStats();renderSample();renderRequests();renderCands();renderLog()}
+
+/* ---------- init ---------- */
+renderStepper();renderSlots();chatInit();renderVacHeaders();renderVacancies();renderRecruiter();
+</script>
+</body>
+</html>
